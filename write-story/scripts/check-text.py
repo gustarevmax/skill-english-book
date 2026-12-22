@@ -18,6 +18,7 @@ NO_SPACES = re.compile(r'[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]')
 QUOTES = '"“”„«»‘’\''
 ENDING = re.compile(r'(?<=[.!?…])([' + QUOTES + r')]*)\s+(?=[' + QUOTES + r'(¿¡—–-]*\s*[^\W\d_a-zа-яё]|[' + QUOTES + r'(¿¡—–-]*\s*\d)')
 TITLES = re.compile(r'\b(?:Mr|Mrs|Ms|Dr|St|Prof|Sr|Sra|Herr|Fr|M|г|ул|им)\.$')
+PICTURE = re.compile(r'^!\[\]\[([a-z0-9-]+)\]$')
 FORBIDDEN = re.compile(r'[\[\]{}=|]')
 
 
@@ -88,7 +89,7 @@ def main():
         sys.exit(f'Не удалось прочитать файл: {error}')
 
     lines = text.splitlines()
-    chapters, current, block = [], None, []
+    chapters, current, block, pictures = [], None, [], []
     first = next((i for i, line in enumerate(lines) if line.strip()), None)
     if first is None:
         sys.exit('Файл пустой')
@@ -113,6 +114,9 @@ def main():
             chapters.append(current)
         elif not line or line == '***':
             close()
+        elif PICTURE.match(line):
+            close()
+            pictures.append((number, PICTURE.match(line)[1]))
         else:
             block.append((number, line))
     close()
@@ -122,6 +126,8 @@ def main():
     if not everything:
         sys.exit('В файле нет текста, только заголовки')
     total = sum(len(words(p)) for _, p in everything)
+
+    check_pictures(Path(args.file).parent / 'images', pictures)
 
     if NO_SPACES.search(' '.join(p for _, p in everything)):
         signs = sum(len(re.findall(r'\w', p)) for _, p in everything)
@@ -161,9 +167,28 @@ def main():
         share = round(len(single) / len(prose) * 100)
         print(f'\nАбзацев из одного предложения вне реплик: {len(single)} из {len(prose)} ({share}%)' + (' — многовато, похоже на манеру' if share > 40 and len(prose) > 10 else ''))
 
-    bad = [(n, line.strip()) for n, line in enumerate(lines, 1) if FORBIDDEN.search(line)]
+    bad = [(n, line.strip()) for n, line in enumerate(lines, 1) if FORBIDDEN.search(line) and not PICTURE.match(line.strip())]
     if bad:
         report('Знаки [ ] { } = |, их не примет adapt-story', bad, args.show)
+
+
+def check_pictures(folder, pictures):
+    """У каждой метки в тексте есть файл, у каждого файла — метка."""
+    files = {path.stem for path in folder.iterdir() if path.suffix.lower() in ('.jpg', '.jpeg', '.png')} if folder.is_dir() else set()
+    if not pictures and not files:
+        return
+    names = [name for _, name in pictures]
+    print(f"Картинок в тексте: {len(names)}, обложка: {'есть' if 'cover' in files else 'нет'}")
+    for number, name in pictures:
+        if name == 'cover':
+            print(f'  строка {number}: обложку в тексте не ставят')
+        elif name not in files:
+            print(f'  строка {number}: нет файла images/{name}.jpg')
+        elif names.count(name) > 1:
+            print(f'  строка {number}: {name} стоит в тексте несколько раз')
+    for name in sorted(files - set(names) - {'cover'}):
+        print(f'  файл {name} нигде в тексте не стоит')
+    print()
 
 
 def report(name, items, show):
