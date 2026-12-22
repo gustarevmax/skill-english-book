@@ -7,6 +7,7 @@
 - Каждая папка — отдельный скилл: `SKILL.md` (с него начинают), `references/` (читают по необходимости), `scripts/`.
 - Скиллы независимы. Один не ссылается на файлы другого, и правка одного не требует правки второго.
 - Общее у них только одно: `write-story` отдаёт `story.txt`, а `adapt-story` его принимает. Описание `story.txt` — в `write-story/SKILL.md`, шаг 5. Меняешь его — проверь оба скилла.
+- Уровни (A1, A1.5, A2, B1, B1.5, B2, C1) и числа к ним записаны в каждом скилле отдельно: `write-story/references/levels.md` и `check-text.py`, `adapt-story/references/adapt.md` и `compare-text.py`. Меняешь в одном — сверь со вторым. Список уровней задаёт сайт.
 
 ## Как менять
 
@@ -24,6 +25,7 @@
 ## Проверка после правки
 
 - `python3 write-story/scripts/check-text.py story.txt --level B1` на любом тексте.
+- `python3 adapt-story/scripts/compare-text.py source.txt adapted.txt --level B1` на любой паре текстов.
 - `node adapt-story/scripts/check-book.mjs книга.book.md` на любой готовой книге.
 - Если менялись сами указания, выполни по ним небольшую задачу. Лучше, если это сделает нейросеть, которая не видела правку.
 

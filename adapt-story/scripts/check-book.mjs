@@ -5,10 +5,10 @@ import { readFileSync } from "node:fs";
 
 // src/format/book.ts
 var FORMAT = "read-english/1";
-var LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+var LEVELS = ["A1", "A1.5", "A2", "B1", "B1.5", "B2", "C1"];
 var FIELDS = ["format", "id", "title", "level", "author", "about"];
 var REQUIRED = ["format", "id", "title", "level"];
-var PACE = { A1: 90, A2: 110, B1: 130, B2: 160, C1: 190 };
+var PACE = { A1: 90, "A1.5": 100, A2: 110, B1: 130, "B1.5": 145, B2: 160, C1: 190 };
 var WORD = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
 var ARTICLES = /* @__PURE__ */ new Set(["a", "an", "the"]);
 var PICTURE = /^!\[([^[\]]*)\]\[([^[\]]*)\]$/;
